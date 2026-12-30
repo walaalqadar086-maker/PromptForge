@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="so">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PromptForge — Prompt Generator</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <style>
+    :root{--background:#f6f7fb;--foreground:#161827;--card:#fff;--card-border:#e3e5ee;--border:#d8dbe6;--primary:#5b46e5;--primary-foreground:#fff;--secondary:#ecebfb;--secondary-foreground:#33286f;--muted-foreground:#666b80;--placeholder:#9a9fb3;--error:#c62828;--success:#1b7f3b;color-scheme:light}
+    @media (prefers-color-scheme:dark){:root{--background:#0f1018;--foreground:#eef0f8;--card:#181a26;--card-border:#2a2d3f;--border:#34384d;--primary:#8b7bff;--primary-foreground:#0f1018;--secondary:#27243f;--secondary-foreground:#d9d4ff;--muted-foreground:#a3a8bd;--placeholder:#737890;--error:#ff7b7b;--success:#6fd98c;color-scheme:dark}}
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <header class="bg-[var(--card)] border-b border-[var(--border)] px-5 sm:px-[6%] py-3.5 flex flex-wrap items-center justify-between gap-2.5">
+    <div class="text-xl font-black tracking-tight">✦ PROMPT<span class="text-[var(--primary)]">FORGE</span></div>
+    <div class="text-xs text-[var(--muted-foreground)]" id="header-tag">Your idea → better prompts</div>
+    <div class="flex items-center gap-2.5 flex-wrap hidden" id="user-bar">
+      <div class="inline-flex items-center gap-2 rounded-full bg-[var(--background)] border border-[var(--border)] pl-1.5 pr-3 py-1 text-xs font-semibold max-w-[220px]">
+        <span class="w-6 h-6 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-extrabold inline-flex items-center justify-center shrink-0" id="user-avatar" aria-hidden="true">U</span>
+        <span class="truncate" id="user-display"></span>
+      </div>
+      <button type="button" id="logout-btn" class="rounded-lg border border-[var(--border)] bg-transparent text-[var(--foreground)] px-3 py-1.5 text-xs font-bold cursor-pointer hover:bg-[var(--secondary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)] transition">
+        Ka bax
+      </button>
+    </div>
+  </header>
+
+  <section id="auth-view" class="max-w-md mx-auto my-8 sm:my-12 px-4 sm:px-5" aria-label="Account setup">
+    <div class="text-center mb-6">
+      <h1 id="auth-heading" class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight m-0 mb-2">
+        Sameyso <span class="text-[var(--primary)]">Account.</span>
+      </h1>
+      <p id="auth-subtitle" class="text-sm text-[var(--muted-foreground)] m-0">
+        Si aad u bilowdo isticmaalka PromptForge, fadlan marka hore account sameyso.
+      </p>
+    </div>
+
+    <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-5 sm:p-6 shadow-sm">
+      <div id="auth-tabs" role="tablist" aria-label="Account options" class="grid grid-cols-2 gap-1.5 bg-[var(--background)] rounded-xl p-1 mb-4 hidden">
+        <button type="button" id="tab-signup" role="tab" aria-selected="true" aria-controls="signup-form" class="rounded-lg py-2 px-2.5 text-xs font-bold cursor-pointer transition bg-[var(--card)] text-[var(--foreground)] shadow-sm">
+          Sameyso Account
+        </button>
+        <button type="button" id="tab-login" role="tab" aria-selected="false" aria-controls="login-form" class="rounded-lg py-2 px-2.5 text-xs font-bold cursor-pointer transition text-[var(--muted-foreground)]">
+          Soo gal
+        </button>
+      </div>
+
+      <form id="signup-form" novalidate class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold mb-1.5 cursor-pointer" for="signup-name">Magacaaga / Full name</label>
+          <input
+            id="signup-name"
+            type="text"
+            autocomplete="name"
+            placeholder="Tusaale: Axmed Cali"
+            class="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+          >
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1.5 cursor-pointer" for="signup-email">Email</label>
+          <input
+            id="signup-email"
+            type="email"
+            autocomplete="email"
+            placeholder="magacaaga@example.com"
+            class="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+          >
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1.5 cursor-pointer" for="signup-password">Furaha sirta ah / Password</label>
+          <div class="relative">
+            <input
+              id="signup-password"
+              type="password"
+              autocomplete="new-password"
+              placeholder="Ugu yaraan 6 xaraf"
+              class="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] px-3.5 py-2.5 pr-16 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+            >
+            <button type="button" data-target="signup-password" class="pw-toggle absolute right-2 top-1/2 -translate-y-1/2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] px-2.5 py-1 text-xs font-bold cursor-pointer">Muuji</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1.5 cursor-pointer" for="signup-confirm">Xaqiiji furaha sirta ah / Confirm password</label>
+          <div class="relative">
+            <input
+              id="signup-confirm"
+              type="password"
+              autocomplete="new-password"
+              placeholder="Ku celi furaha sirta ah"
+              class="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] px-3.5 py-2.5 pr-16 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+            >
+            <button type="button" data-target="signup-confirm" class="pw-toggle absolute right-2 top-1/2 -translate-y-1/2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] px-2.5 py-1 text-xs font-bold cursor-pointer">Muuji</button>
+          </div>
+        </div>
+
+        <p id="signup-feedback" role="alert" aria-live="polite" class="text-xs font-semibold hidden"></p>
+
+        <button type="submit" id="signup-submit" class="w-full rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] px-5 py-3 text-sm font-bold cursor-pointer hover:opacity-90 active:translate-y-px focus:outline-none focus:ring-2 focus:ring-[var(--primary)] transition">
+          Sameyso Account &amp; Bilow
+        </button>
+      </form>
+
+      <form id="login-form" novalidate class="space-y-3.5 hidden">
+        <div>
+          <label class="block text-xs font-bold mb-1.5 cursor-pointer" for="login-email">Email</label>
+          <input
+            id="login-email"
+            type="email"
+            autocomplete="email"
+            placeholder="magacaaga@example.com"
+            class="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+          >
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1.5 cursor-pointer" for="login-password">Furaha sirta ah / Password</label>
+          <div class="relative">
+            <input
+              id="login-password"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Geli furahaaga sirta ah"
+              class="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] px-3.5 py-2.5 pr-16 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+            >
+            <button type="button" data-target="login-password" class="pw-toggle absolute right-2 top-1/2 -translate-y-1/2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] px-2.5 py-1 text-xs font-bold cursor-pointer">Muuji</button>
+          </div>
+        </div>
+
+        <p id="login-feedback" role="alert" aria-live="polite" class="text-xs font-semibold hidden"></p>
+
+        <button type="submit" id="login-submit" class="w-full rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] px-5 py-3 text-sm font-bold cursor-pointer hover:opacity-90 active:translate-y-px focus:outline-none focus:ring-2 focus:ring-[var(--primary)] transition">
+          Soo gal
+        </button>
+
+        <p class="text-center text-xs text-[var(--muted-foreground)] pt-1 m-0">
+          Account ma lihid?
+          <button type="button" id="switch-to-signup" class="font-bold text-[var(--primary)] underline cursor-pointer bg-transparent border-0 p-0">Sameyso Account</button>
+        </p>
+      </form>
+
+      <p id="storage-note" class="mt-4 mb-0 text-xs text-[var(--muted-foreground)] leading-relaxed">
+        Account-kaaga iyo prompt-yadaada waxaa lagu kaydiyaa Supabase.
+      </p>
+    </div>
+  </section>
+
+  <main id="app-view" class="max-w-3xl mx-auto my-8 sm:my-11 px-4 sm:px-5 hidden">
+    <div class="text-center mb-7">
+      <div id="welcome-badge" class="inline-block mb-3 px-3 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-bold">
+        Ku soo dhawoow
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight m-0 mb-2">
+        Make every prompt <span class="text-[var(--primary)]">count.</span>
+      </h1>
+      <p class="text-sm sm:text-base text-[var(--muted-foreground)] m-0">
+        Samee prompt faahfaahsan oo aad u adeegsan karto AI tools kala duwan.
+      </p>
+    </div>
+
+    <section class="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-5 sm:p-6 shadow-sm" aria-label="Prompt generator form">
+      <label class="block text-xs font-bold mb-1.5 cursor-pointer" for="idea">Fikraddaada / Your idea</label>
+      <textarea
+        id="idea"
+            maxlength="4000"
+        placeholder="Sharax waxa aad rabto AI inuu sameeyo..."
+        class="w-full min-h-[115px] resize-y rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+      ></textarea>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-4">
+        <div>
+          <label class="block text-xs font-bold mb-1.5 cursor-pointer" for="cat">Prompt category</label>
+          <select id="cat" class="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]">
+            <option>Image generation</option>
+            <option>Graphic design</option>
+            <option>Logo design</option>
+            <option>Video generation</option>
+            <option>Writing and content</option>
+            <option>Website creation</option>
+            <option>Presentation</option>
+            <option>Product photography</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1.5 cursor-pointer" for="detail">Detail level</label>
+          <select id="detail" class="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]">
+            <option>Highly detailed</option>
+            <option>Short and direct</option>
+            <option>Professional brief</option>
+            <option>Creative and cinematic</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1.5 cursor-pointer" for="style">Visual style (if relevant)</label>
+          <input
+            id="style"
+            maxlength="500"
+            type="text"
+            placeholder="Photorealistic, minimalist, 3D..."
+            class="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+          >
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1.5 cursor-pointer" for="format">Output format</label>
+          <input
+            id="format"
+            maxlength="300"
+            type="text"
+            placeholder="16:9, 9:16, 4K, HTML..."
+            class="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+          >
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <label class="block text-xs font-bold mb-1.5 cursor-pointer" for="avoid">Things to avoid (optional)</label>
+        <input
+          id="avoid"
+            maxlength="500"
+          type="text"
+          placeholder="Clutter, blurry text, watermark..."
+          class="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+        >
+      </div>
+
+      <p id="form-feedback" role="alert" aria-live="polite" class="mt-3 text-xs font-semibold hidden"></p>
+
+      <button
+        type="button"
+        id="generate"
+        class="mt-4 inline-flex items-center justify-center rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] px-5 py-3 text-sm font-bold cursor-pointer hover:opacity-90 active:translate-y-px focus:outline-none focus:ring-2 focus:ring-[var(--primary)] transition"
+      >
+        Create my prompt ✨
+      </button>
+
+      <div id="result" class="hidden mt-6 pt-5 border-t border-[var(--border)]" aria-live="polite">
+        <h2 class="text-base font-bold m-0 mb-3">Your generated prompt</h2>
+        <pre id="out" class="m-0 whitespace-pre-wrap break-words rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 text-sm leading-relaxed font-sans"></pre>
+        <div class="flex flex-wrap gap-2.5 mt-3.5">
+          <button
+            type="button"
+            id="copy"
+            class="flex-1 sm:flex-none rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] px-4 py-2.5 text-sm font-bold cursor-pointer hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[var(--primary)] transition"
+          >
+            Copy prompt
+          </button>
+          <button
+            type="button"
+            id="download"
+            class="flex-1 sm:flex-none rounded-xl bg-[var(--secondary)] text-[var(--secondary-foreground)] px-4 py-2.5 text-sm font-bold cursor-pointer hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[var(--primary)] transition"
+          >
+            Download TXT
+          </button>
+        </div>
+        <p id="action-feedback" role="status" aria-live="polite" class="mt-2.5 text-xs font-semibold hidden"></p>
+      </div>
+
+      <div class="mt-6 pt-5 border-t border-[var(--border)]">
+        <h2 class="text-base font-bold m-0 mb-3">Prompt-yadaadii hore</h2>
+        <div id="history" class="space-y-2"></div>
+      </div>
+
+      <p class="mt-5 mb-0 text-xs text-[var(--muted-foreground)] leading-relaxed">
+        PromptForge wuxuu qoraalka prompt-ka ku diyaariyaa browser-kaaga. Si aad sawir, video ama website dhab ah u soo saarto, geli prompt-ka AI tool ku habboon.
+      </p>
+    </section>
+  </main>
+
+  <p class="text-center text-xs text-[var(--muted-foreground)] my-6">
+    PROMPTFORGE · Simple prompt creation workspace
+  </p>
+
+  <script>
+    // Xogta project-ka PromptForge
+    const SUPABASE_URL = 'https://cinqjqrdmuppvgulnecu.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_F45JXvcVzZhNysJa2AmnVg_sPJCpmwy';
+
+    const configured = SUPABASE_URL.startsWith('https://') && !SUPABASE_KEY.startsWith('GELI_') && !!window.supabase;
+    const db = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+    let generatedPrompt = '';
+    let copyResetTimer = null;
+    let currentUserId = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    const DETAIL_INSTRUCTIONS = {
+      'Short and direct':
+        'Be concise, specific, and direct. Focus strictly on the core goal, requested format, and essential constraints without extra filler.',
+      'Professional brief':
+        'Deliver a polished, client-ready result with clear structure, accurate details, and strong practical alignment with the stated goal.',
+      'Creative and cinematic':
+        'Emphasize vivid atmosphere, compelling composition, rich sensory detail, and bold creative direction while respecting every constraint.',
+      'Highly detailed':
+        'Understand the goal and produce a coherent, richly detailed, high-quality result. Be specific, accurate, and creative. Follow the requested format and preserve all essential details. Organize the output clearly and make it ready for practical use. If information is missing, make sensible creative choices without inventing personal facts.'
+    };
+
+    function showFeedback(el, message, type) {
+      if (!message) {
+        el.textContent = '';
+        el.classList.add('hidden');
+        el.classList.remove('text-[var(--error)]', 'text-[var(--success)]');
+        return;
+      }
+      el.textContent = message;
+      el.classList.remove('hidden', 'text-[var(--error)]', 'text-[var(--success)]');
+      el.classList.add(type === 'error' ? 'text-[var(--error)]' : 'text-[var(--success)]');
+    }
+
+    function clearFieldErrors(ids) {
+      ids.forEach((id) => $(id).classList.remove('border-[var(--error)]', 'ring-2', 'ring-[var(--error)]'));
+    }
+
+    function setInvalid(id, feedbackEl, message) {
+      $(id).classList.add('border-[var(--error)]', 'ring-2', 'ring-[var(--error)]');
+      showFeedback(feedbackEl, message, 'error');
+      $(id).focus();
+    }
+
+    function getInitials(name) {
+      const parts = name.trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return 'U';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function isValidEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    function setAuthMode(mode, focusInput = false) {
+      const isSignup = mode === 'signup';
+      const activeClasses = ['bg-[var(--card)]', 'text-[var(--foreground)]', 'shadow-sm'];
+      const inactiveClasses = ['text-[var(--muted-foreground)]'];
+
+      $('tab-signup').setAttribute('aria-selected', String(isSignup));
+      $('tab-login').setAttribute('aria-selected', String(!isSignup));
+
+      if (isSignup) {
+        $('tab-signup').classList.add(...activeClasses);
+        $('tab-signup').classList.remove(...inactiveClasses);
+        $('tab-login').classList.remove(...activeClasses);
+        $('tab-login').classList.add(...inactiveClasses);
+      } else {
+        $('tab-login').classList.add(...activeClasses);
+        $('tab-login').classList.remove(...inactiveClasses);
+        $('tab-signup').classList.remove(...activeClasses);
+        $('tab-signup').classList.add(...inactiveClasses);
+      }
+
+      $('signup-form').classList.toggle('hidden', !isSignup);
+      $('login-form').classList.toggle('hidden', isSignup);
+      showFeedback($('signup-feedback'), '', '');
+      showFeedback($('login-feedback'), '', '');
+      clearFieldErrors(['signup-name', 'signup-email', 'signup-password', 'signup-confirm', 'login-email', 'login-password']);
+
+      if (isSignup) {
+        $('auth-heading').innerHTML = 'Sameyso <span class="text-[var(--primary)]">Account.</span>';
+        $('auth-subtitle').textContent = 'Si aad u bilowdo isticmaalka PromptForge, fadlan marka hore account sameyso.';
+        if (focusInput) $('signup-name').focus();
+      } else {
+        $('auth-heading').innerHTML = 'Ku soo <span class="text-[var(--primary)]">gal.</span>';
+        $('auth-subtitle').textContent = 'Geli email-kaaga iyo furahaaga sirta ah si aad u furto PromptForge.';
+        if (focusInput) $('login-email').focus();
+      }
+    }
+
+    function renderView(user) {
+      $('auth-view').classList.toggle('hidden', !!user);
+      $('app-view').classList.toggle('hidden', !user);
+      $('header-tag').classList.toggle('hidden', !!user);
+      $('user-bar').classList.toggle('hidden', !user);
+      if (!user) {
+        currentUserId = null;
+        generatedPrompt = '';
+        $('out').textContent = '';
+        $('result').classList.add('hidden');
+        $('history').textContent = '';
+        return;
+      }
+      const name = (user.user_metadata && user.user_metadata.name) || user.email;
+      $('user-avatar').textContent = getInitials(name);
+      $('user-display').textContent = name;
+      $('welcome-badge').textContent = `Ku soo dhawoow, ${name.split(/\s+/)[0]} 👋`;
+      if (currentUserId !== user.id) {
+        currentUserId = user.id;
+        loadHistory();
+      }
+    }
+
+    async function loadHistory() {
+      const box = $('history');
+      const { data, error } = await db.from('prompts').select('id, generated_prompt').order('created_at', { ascending: false }).limit(10);
+      box.textContent = '';
+      if (error || !data.length) {
+        box.textContent = error ? 'Lama soo qaadi karo: ' + error.message : 'Weli wax prompt ah ma kaydsanid.';
+        return;
+      }
+      data.forEach((row) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'block w-full text-left truncate rounded-xl border border-[var(--border)] bg-[var(--background)] px-3.5 py-2.5 text-xs';
+        item.textContent = row.generated_prompt.split('\n').slice(0, 3).join(' · ');
+        item.addEventListener('click', () => {
+          generatedPrompt = row.generated_prompt;
+          $('out').textContent = row.generated_prompt;
+          $('result').classList.remove('hidden');
+          $('result').scrollIntoView({ behavior: 'smooth' });
+        });
+        box.appendChild(item);
+      });
+    }
+
+    async function savePrompt(row) {
+      const { error } = await db.from('prompts').insert(row);
+      if (error) showFeedback($('action-feedback'), 'Lama kaydin: ' + error.message, 'error');
+      else loadHistory();
+    }
+
+    async function handleSignup(event) {
+      event.preventDefault();
+      const feedback = $('signup-feedback');
+      clearFieldErrors(['signup-name', 'signup-email', 'signup-password', 'signup-confirm']);
+      const name = $('signup-name').value.trim();
+      const email = $('signup-email').value.trim().toLowerCase();
+      const password = $('signup-password').value;
+      if (name.length < 2) return setInvalid('signup-name', feedback, 'Fadlan geli magacaaga (ugu yaraan 2 xaraf).');
+      if (!isValidEmail(email)) return setInvalid('signup-email', feedback, 'Fadlan geli email sax ah.');
+      if (password.length < 6) return setInvalid('signup-password', feedback, 'Furaha sirta ahi waa inuu ugu yaraan 6 xaraf noqdaa.');
+      if (password !== $('signup-confirm').value) return setInvalid('signup-confirm', feedback, 'Labada fure ee sirta ahi isma laha.');
+      if (!db) return showFeedback(feedback, 'Supabase weli lama xirin (URL iyo key).', 'error');
+
+      $('signup-submit').disabled = true;
+      const { data, error } = await db.auth.signUp({ email, password, options: { data: { name } } });
+      $('signup-submit').disabled = false;
+      if (error) return showFeedback(feedback, error.message, 'error');
+      $('signup-form').reset();
+      if (!data.session) return showFeedback(feedback, 'Fur email-kaaga oo xaqiiji account-ka, kadibna soo gal.', 'success');
+      showFeedback(feedback, '', '');
+    }
+
+    async function handleLogin(event) {
+      event.preventDefault();
+      const feedback = $('login-feedback');
+      clearFieldErrors(['login-email', 'login-password']);
+      const email = $('login-email').value.trim().toLowerCase();
+      const password = $('login-password').value;
+      if (!isValidEmail(email)) return setInvalid('login-email', feedback, 'Fadlan geli email sax ah.');
+      if (!password) return setInvalid('login-password', feedback, 'Fadlan geli furahaaga sirta ah.');
+      if (!db) return showFeedback(feedback, 'Supabase weli lama xirin (URL iyo key).', 'error');
+
+      $('login-submit').disabled = true;
+      const { error } = await db.auth.signInWithPassword({ email, password });
+      $('login-submit').disabled = false;
+      if (error) return showFeedback(feedback, error.message, 'error');
+      $('login-form').reset();
+      showFeedback(feedback, '', '');
+    }
+
+    async function handleLogout() {
+      if (db) await db.auth.signOut();
+      showFeedback($('action-feedback'), '', '');
+    }
+
+    function clearFormError() {
+      $('idea').classList.remove('border-[var(--error)]', 'ring-2', 'ring-[var(--error)]');
+      showFeedback($('form-feedback'), '', '');
+    }
+
+    function buildPrompt() {
+      const idea = $('idea').value.trim();
+      if (!idea) {
+        $('idea').classList.add('border-[var(--error)]', 'ring-2', 'ring-[var(--error)]');
+        showFeedback($('form-feedback'), 'Fadlan geli fikraddaada ka hor intaadan samaynin prompt.', 'error');
+        $('idea').focus();
+        return;
+      }
+
+      clearFormError();
+
+      const category = $('cat').value;
+      const detail = $('detail').value;
+      const style = $('style').value.trim() || 'Choose the most suitable professional style';
+      const format = $('format').value.trim() || 'Use the format best suited to the task';
+      const avoid = $('avoid').value.trim() || 'Unnecessary clutter, errors and low-quality output';
+      const instructions = DETAIL_INSTRUCTIONS[detail] || DETAIL_INSTRUCTIONS['Highly detailed'];
+
+      generatedPrompt = [
+        `TASK: ${category}`,
+        '',
+        `CORE IDEA: ${idea}`,
+        '',
+        `DIRECTION: ${detail}`,
+        `STYLE: ${style}`,
+        `OUTPUT: ${format}`,
+        `AVOID: ${avoid}`,
+        '',
+        `INSTRUCTIONS: ${instructions}`
+      ].join('\n');
+
+      $('out').textContent = generatedPrompt;
+      $('result').classList.remove('hidden');
+      showFeedback($('action-feedback'), '', '');
+      $('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      if (db) savePrompt({
+        category,
+        detail_level: detail,
+        idea,
+        style: $('style').value.trim(),
+        output_format: $('format').value.trim(),
+        avoid: $('avoid').value.trim(),
+        generated_prompt: generatedPrompt
+      });
+    }
+
+    function fallbackCopy(text) {
+      const helper = document.createElement('textarea');
+      helper.value = text;
+      helper.setAttribute('readonly', '');
+      helper.style.position = 'fixed';
+      helper.style.left = '-9999px';
+      helper.style.top = '0';
+      document.body.appendChild(helper);
+      helper.select();
+      helper.setSelectionRange(0, text.length);
+
+      let copied = false;
+      try {
+        copied = document.execCommand('copy');
+      } catch (err) {
+        copied = false;
+      }
+      document.body.removeChild(helper);
+      return copied;
+    }
+
+    function selectOutputText() {
+      const range = document.createRange();
+      range.selectNodeContents($('out'));
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+
+    async function copyPrompt() {
+      if (!generatedPrompt) return;
+
+      let copied = false;
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(generatedPrompt);
+          copied = true;
+        } catch (err) {
+          copied = false;
+        }
+      }
+
+      if (!copied) {
+        copied = fallbackCopy(generatedPrompt);
+      }
+
+      if (copied) {
+        const copyBtn = $('copy');
+        copyBtn.textContent = 'Copied ✓';
+        showFeedback($('action-feedback'), 'Prompt waa la koobiyeeyay.', 'success');
+        if (copyResetTimer) clearTimeout(copyResetTimer);
+        copyResetTimer = setTimeout(() => {
+          copyBtn.textContent = 'Copy prompt';
+        }, 2000);
+      } else {
+        selectOutputText();
+        showFeedback(
+          $('action-feedback'),
+          'Qoraalka waa la doortay — fadlan gacanta ku koobiyee (Ctrl+C ama long-press).',
+          'error'
+        );
+      }
+    }
+
+    function downloadPrompt() {
+      if (!generatedPrompt) return;
+
+      const blob = new Blob([generatedPrompt], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'promptforge.txt';
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      setTimeout(() => {
+        URL.revokeObjectURL(url);
+      }, 1000);
+
+      showFeedback($('action-feedback'), 'promptforge.txt waa la soo dejiyay.', 'success');
+    }
+
+    document.querySelectorAll('.pw-toggle').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const input = $(btn.dataset.target);
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.textContent = show ? 'Qari' : 'Muuji';
+      });
+    });
+
+    $('tab-signup').addEventListener('click', () => setAuthMode('signup', true));
+    $('tab-login').addEventListener('click', () => setAuthMode('login', true));
+    $('switch-to-signup').addEventListener('click', () => setAuthMode('signup', true));
+    $('signup-form').addEventListener('submit', handleSignup);
+    $('login-form').addEventListener('submit', handleLogin);
+    $('logout-btn').addEventListener('click', handleLogout);
+
+    $('idea').addEventListener('input', () => {
+      if ($('idea').value.trim()) {
+        clearFormError();
+      }
+    });
+
+    $('idea').addEventListener('keydown', (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+        event.preventDefault();
+        buildPrompt();
+      }
+    });
+
+    $('generate').addEventListener('click', buildPrompt);
+    $('copy').addEventListener('click', copyPrompt);
+    $('download').addEventListener('click', downloadPrompt);
+
+    $('auth-tabs').classList.remove('hidden');
+    renderView(null);
+    setAuthMode('signup');
+    if (db) {
+      db.auth.onAuthStateChange((_event, session) => {
+        setTimeout(() => renderView(session ? session.user : null), 0);
+      });
+    }
+  </script>
+</body>
+</html>
